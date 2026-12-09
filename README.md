@@ -3,6 +3,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/pqblocks-cnsa-evidence.svg)](https://pypi.org/project/pqblocks-cnsa-evidence/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Python Versions](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](https://pypi.org/project/pqblocks-cnsa-evidence/)
+[![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-059669.svg)](https://pqblocks.github.io/packages/cnsa-evidence/)
 
 CNSA 2.0 Procurement Evidence Pack Generator for federal contractors and enterprise systems transitioning to post-quantum cryptography.
 
@@ -25,6 +26,8 @@ CNSA 2.0 Procurement Evidence Pack Generator for federal contractors and enterpr
 ```bash
 pip install pqblocks-cnsa-evidence
 ```
+
+Package & documentation: [PyPI (`pqblocks-cnsa-evidence`)](https://pypi.org/project/pqblocks-cnsa-evidence/) · [PQBlocks Docs](https://pqblocks.github.io/packages/cnsa-evidence/)
 
 ### Dependencies
 
