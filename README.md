@@ -100,7 +100,7 @@ print(f"Compliance Status: {matrix.get('status', 'complete')}")
 
 ---
 
-## Evidence Pack Architecture
+## Architecture
 
 ```
 evidence-pack/
@@ -111,6 +111,50 @@ evidence-pack/
 ├── narrative.md               # Key-management narrative (5 mandatory sections)
 ├── executive-summary.md       # Decision-maker brief with risk analysis
 └── attestation.json           # SHA-256 manifest cryptographically sealing the pack
+```
+
+```mermaid
+flowchart TD
+    SCAN["Scan CBOM JSON"] --> SP["scan_parser() -> ScanResult"]
+    LOCK["Lockfile (requirements.txt / go.mod / package-lock.json / pom.xml)"] --> LP["lockfile_parser() -> LockfileResult"]
+    SP --> SBOM["sbom_emitter() -> CycloneDX 1.6 SBOM"]
+    LP --> SBOM
+    SP --> INV["crypto_inventory_emitter() -> Inventory"]
+    LP --> INV
+    SP --> MAT["compliance_matrix_emitter() -> Compliance Matrix"]
+    SP --> NAR["narrative_emitter() -> Key-Management Narrative"]
+    LP --> NAR
+    LP --> SCHED["migration_scheduler() -> Phased YAML Plan"]
+    MAT --> SCHED
+    MAT --> EXEC["executive_summary_emitter() -> Executive Summary"]
+    NAR --> EXEC
+    SCHED --> EXEC
+    SBOM --> ATT["attestation_emitter() -> attestation.json (SHA-256 Seal)"]
+    INV --> ATT
+    MAT --> ATT
+    NAR --> ATT
+    SCHED --> ATT
+    EXEC --> ATT
+```
+
+```mermaid
+sequenceDiagram
+    participant Caller as "Procurement Pipeline"
+    participant Parsers as "scan_parser / lockfile_parser"
+    participant Emitters as "sbom / inventory / matrix / narrative"
+    participant Sched as "migration_scheduler & executive_summary_emitter"
+    participant Attest as "attestation_emitter"
+
+    Caller->>Parsers: scan_parser(scan_data) & lockfile_parser(ecosystem, content)
+    Parsers-->>Caller: ScanResult, LockfileResult
+    Caller->>Emitters: sbom_emitter, crypto_inventory_emitter, compliance_matrix_emitter, narrative_emitter
+    Emitters-->>Caller: sbom, inventory, matrix, narrative
+    Caller->>Sched: migration_scheduler(lock_res, matrix, resource_constraints)
+    Sched-->>Caller: migration-plan.yaml (ordered before 2031-12)
+    Caller->>Sched: executive_summary_emitter(matrix, narrative, schedule)
+    Sched-->>Caller: executive-summary.md
+    Caller->>Attest: attestation_emitter(sha256 digests, tool_version, lockfile_hashes)
+    Attest-->>Caller: attestation.json with deterministic attestation_hash
 ```
 
 ---
